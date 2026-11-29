@@ -60,9 +60,12 @@ while read -r _; do :; done'
 # Lay out first: the stand-in draws its screen at the pane's width when it starts.
 keys "cd ~/src/rozi" Enter
 rozi split --cwd "$HOME/src/rozi-fix-login" --argv bash >/dev/null
-# The sidebar: `Ctrl+A`, then `b`.
+# The sidebar: `Ctrl+A`, then `b`. Its Agents tab lists the conversations; Activity leaves agents
+# out by default. No key selects a tab, so click its label: an SGR mouse press and release.
 keys C-a b
 settle 1000
+keys $'\e[<0;14;1M\e[<0;14;1m'
+settle 300
 rozi focus 1 >/dev/null
 settle 300
 keys "clear; claude" Enter

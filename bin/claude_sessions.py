@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publish every Claude Code conversation behind one client as a rozi Activity row, and switch the
+"""Publish every Claude Code conversation behind one client as a rozi agent row, and switch the
 client to a row's conversation when the row is selected.
 
 Claude Code runs background sessions under its own daemon, each often in its own Git worktree,
@@ -1408,7 +1408,7 @@ class SessionsService:
         else:
             environment.pop("ROZI_SESSION_INSTANCE", None)
         # `--kind agent`: each row is a Claude conversation, so rozi's Agents tab and picker list it
-        # with the other agents, not only among the Activity rows.
+        # with the other agents.
         process = subprocess.Popen(
             [ROZI, "publish", "--kind", "agent"],
             stdin=subprocess.PIPE,

@@ -2,11 +2,11 @@
 
 Claude Code can run many conversations from one client: its own, plus background sessions that
 each often work in their own Git worktree. rozi sees that client as a single pane. This extension
-lists every conversation as its own row in that pane, so rozi's Activity sidebar and Agents view
+lists every conversation as its own row in that pane, so rozi's Agents sidebar tab and Agents view
 show each one's state under the repository and branch it works in. Selecting a row switches the
 client to that conversation.
 
-![rozi's Activity sidebar listing Claude Code conversations by repository and branch](docs/screenshot.webp)
+![rozi's Agents sidebar tab listing Claude Code conversations by repository and branch](docs/screenshot.webp)
 
 ## Requirements
 

@@ -2,7 +2,7 @@
 
 ## Mission
 
-Show every Claude Code background session as its own rozi Activity row, grouped by the worktree it
+Show every Claude Code background session as its own rozi agent row, grouped by the worktree it
 works in. The repository is a rozi extension: a manifest and one supervised Python service.
 
 ## Commands
