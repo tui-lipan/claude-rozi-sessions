@@ -27,6 +27,7 @@ def load_script():
     return module
 
 
+sys.path.insert(0, str(SCRIPT.parent))
 cs = load_script()
 
 RULE = "─" * 40
