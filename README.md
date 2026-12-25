@@ -161,6 +161,31 @@ says so, and the active row keeps following what Claude itself shows.
 
 To list sessions without ever typing into Claude, set `switching = false`.
 
+## Share replies
+
+The extension can also hand rozi the final reply of each turn, exactly as Claude wrote it.
+`rozi agents response`, `rozi agents prompt --result`, and clients that show replies then use it
+instead of reading Claude's screen. Background conversations are covered too.
+
+Claude Code gives a reply only to a hook, so this needs a small Claude Code plugin. Run **Share
+Claude's replies with rozi** from the command palette, then restart Claude where it already runs.
+The command is listed while Claude lacks the plugin, and runs on the host of the session on screen:
+
+```bash
+claude plugin marketplace add tui-lipan/claude-rozi-sessions
+claude plugin install rozi-replies@claude-rozi-sessions
+```
+
+The plugin has one `Stop` hook. It reports no state and changes nothing Claude does. It keeps the
+latest reply of each conversation in `~/.cache/claude-rozi-sessions/replies`, readable only by you,
+for a week. This includes conversations outside rozi.
+
+Replies need rozi 0.0.44 or newer. While no rozi client is attached, this service does not run; a
+rozi with the `agent-replies` capability then takes replies from the hook itself, except those of
+background conversations.
+
+To stop, run `claude plugin uninstall rozi-replies@claude-rozi-sessions`.
+
 ## Settings
 
 Override the defaults in rozi's `config.toml`:

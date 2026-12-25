@@ -1,0 +1,9 @@
+{
+  "name": "rozi-replies",
+  "version": "0.1.0",
+  "description": "Share the final reply of each Claude Code turn with rozi.",
+  "author": { "name": "claude-rozi-sessions contributors" },
+  "homepage": "https://github.com/tui-lipan/claude-rozi-sessions",
+  "repository": "https://github.com/tui-lipan/claude-rozi-sessions",
+  "license": "MPL-2.0"
+}

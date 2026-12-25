@@ -1,0 +1,12 @@
+{
+  "name": "claude-rozi-sessions",
+  "owner": { "name": "claude-rozi-sessions contributors" },
+  "metadata": { "description": "Claude Code's side of the claude-rozi-sessions extension for rozi." },
+  "plugins": [
+    {
+      "name": "rozi-replies",
+      "source": "./plugins/rozi-replies",
+      "description": "Share the final reply of each Claude Code turn with rozi."
+    }
+  ]
+}

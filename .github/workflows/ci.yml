@@ -34,4 +34,8 @@ jobs:
         with:
           workspaces: .ci/rozi
       - name: Validate extension manifest
-        run: cargo run --manifest-path .ci/rozi/Cargo.toml --bin rozi -- extensions check "$GITHUB_WORKSPACE"
+        # On a copy without `.ci/rozi`, whose links would make the extension's snapshot invalid.
+        run: |
+          mkdir "$RUNNER_TEMP/extension"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/extension"
+          cargo run --manifest-path .ci/rozi/Cargo.toml --bin rozi -- extensions check "$RUNNER_TEMP/extension"
