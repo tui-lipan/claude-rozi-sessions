@@ -28,6 +28,11 @@ import time
 from dataclasses import dataclass, field, replace
 from typing import Any, Callable
 
+# rozi runs a read-only copy of the extension and checks it before every launch.
+sys.dont_write_bytecode = True
+
+import replies  # noqa: E402
+
 
 ROZI = os.environ.get("ROZI_BIN", "rozi")
 EXTENSION_ID = "claude-rozi-sessions"
@@ -334,6 +339,8 @@ class HostMemory:
     # to. Claude no longer lists a stopped session as running.
     displaced: dict[str, Session] = field(default_factory=dict)
     published: list[dict[str, object]] | None = None
+    # The replies the current stream carried; see `Replies.unsent`.
+    replied: dict[str, int] = field(default_factory=dict)
     # A switch Claude queued behind a running turn, followed by later polls.
     pending: PendingSwitch | None = None
     # The client's own conversation as last seen, kept after it leaves the client until Claude
@@ -1117,6 +1124,22 @@ class Cli:
             self.run([ROZI, "list-panes", "--scope", "attached", "--format", "json"])
         )
 
+    def shares_replies(self) -> bool:
+        """Whether Claude has the plugin that hands its replies to this service."""
+        try:
+            return replies.plugin_listed(
+                self.run([self.settings.claude, "plugin", "list", "--json"], timeout=20.0)
+            )
+        except ValueError as error:
+            raise SessionsError("claude plugin list --json returned invalid JSON") from error
+
+    def offer_command(self, command: str, offered: bool) -> None:
+        """List or unlist one of this extension's commands in rozi's command palette."""
+        try:
+            self.run([ROZI, "show-command" if offered else "hide-command", command])
+        except SessionsError:
+            pass
+
     def screen_text(self, pane_id: int) -> str:
         data = response_data(
             self.run([ROZI, "capture-pane", "--target", str(pane_id), "--format", "json"]),
@@ -1378,6 +1401,7 @@ class SessionsService:
     def __init__(self, settings: Settings, cli: Cli | None = None) -> None:
         self.settings = settings
         self.cli = cli or Cli(settings)
+        self.replies = replies.Replies()
         self.messages: queue.Queue[tuple[object, ...]] = queue.Queue()
         self.publishers: dict[PaneKey, Publisher] = {}
         self.memory: dict[PaneKey, HostMemory] = {}
@@ -1455,11 +1479,18 @@ class SessionsService:
                 return
             publisher = self.start_publisher(key)
             memory.published = None
-        if memory.published == rows:
+            memory.replied = {}
+        responses = self.replies.unsent(rows, memory.replied)
+        if memory.published == rows and not responses:
             return
         try:
             assert publisher.process.stdin is not None
-            write_line(publisher.process.stdin, {"rows": rows})
+            # One reply a line keeps an update within rozi's limit. A turn's end and its reply go
+            # together. A rozi before 0.0.44 ignores `responses`.
+            for response in responses:
+                write_line(publisher.process.stdin, {"rows": rows, "responses": [response]})
+            if not responses:
+                write_line(publisher.process.stdin, {"rows": rows})
             memory.published = rows
         except (BrokenPipeError, OSError):
             # The pane or its session went away. Try again next poll.
@@ -1749,6 +1780,16 @@ def watch_host(messages: "queue.Queue[tuple[object, ...]]", fd: int = 0) -> bool
     return True
 
 
+def offer_sharing_replies(cli: Cli) -> None:
+    """List the command that installs the replies plugin while a host's Claude lacks it. It is
+    never unlisted from here, because another host's Claude may still lack it."""
+    try:
+        if not cli.shares_replies():
+            cli.offer_command(replies.SHARE_COMMAND, True)
+    except SessionsError:
+        pass
+
+
 def main() -> int:
     if os.environ.get("ROZI_EXTENSION") != EXTENSION_ID:
         print(f"{EXTENSION_ID} must be launched by Rozi", file=sys.stderr)
@@ -1762,6 +1803,7 @@ def main() -> int:
     signal.signal(signal.SIGINT, stop)
     watch_host(service.messages)
     watch_clients(service.messages)
+    threading.Thread(target=offer_sharing_replies, args=(service.cli,), daemon=True).start()
     try:
         return service.run()
     finally:

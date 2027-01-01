@@ -3,12 +3,16 @@
 ## Mission
 
 Show every Claude Code background session as its own rozi agent row, grouped by the worktree it
-works in. The repository is a rozi extension: a manifest and one supervised Python service.
+works in. The repository is a rozi extension: a manifest and one supervised Python service. It is
+also a Claude Code marketplace with one plugin, `plugins/rozi-replies`, whose `Stop` hook hands
+replies to the service.
 
 ## Commands
 
 - Unit tests: `python3 -m unittest discover tests -p 'test_*.py'`
 - Manifest validation: `rozi extensions check .`
+- Claude plugin validation: `claude plugin validate --strict .` and the same on
+  `plugins/rozi-replies`
 - Whitespace check: `git diff --check`
 
 ## Workflow rules
@@ -16,7 +20,11 @@ works in. The repository is a rozi extension: a manifest and one supervised Pyth
 - Use only public interfaces: `claude agents --json`, `claude stop`, `git rev-parse`, Claude's
   `/resume` command, and rozi's documented CLI (`list-panes`, `capture-pane`, `send-text`,
   `send-keys`, `notify`, `publish`) and extension environment. Never read Claude's or rozi's
-  private state files.
+  private state files. A reply comes from the hook's `last_assistant_message`, never from a
+  transcript.
+- The plugin reports replies only, never state: hook-reported state got stuck and was removed. The
+  user installs it with a command; the service never changes Claude's settings by itself.
+- Bump `version` in `plugins/rozi-replies/.claude-plugin/plugin.json` when the plugin changes.
 - Never type into Claude's prompt unless the screen shows an empty prompt, no dialog, no session
   list, and no streaming turn. Read the typed command back before pressing Enter, and do anything
   irreversible (`claude stop`) only after that read-back succeeds.

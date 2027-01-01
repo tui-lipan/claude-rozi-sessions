@@ -2,7 +2,7 @@
 id = "claude-rozi-sessions"
 title = "Claude Code sessions"
 description = "One agent row per Claude Code conversation, grouped by worktree; selecting a row switches Claude to it"
-version = "0.8.3"
+version = "0.9.0"
 api = 1
 min_rozi = "0.0.40"
 homepage = "https://github.com/tui-lipan/claude-rozi-sessions"
@@ -22,6 +22,15 @@ scope = "all"
 switching = true
 # Minutes a quiet row you have seen stays listed off screen. 0 keeps every row.
 forget_minutes = 30
+
+[[commands]]
+id = "share-replies"
+label = "Share Claude's replies with rozi"
+exec = ["python3", "{extension_dir}/bin/share_replies.py"]
+# On the machine whose Claude it changes.
+placement = "active-session"
+# Listed in the command palette only while a Claude lacks the plugin; the service decides.
+hidden = true
 
 [[services]]
 name = "watch"
